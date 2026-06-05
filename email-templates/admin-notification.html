@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>New Booking Alert</title>
+</head>
+<body style="margin:0;padding:0;background:#F4F6F8;font-family:'Helvetica Neue',Arial,sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;padding:32px 16px;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+      <!-- HEADER -->
+      <tr>
+        <td style="background:#1B2A4A;border-radius:14px 14px 0 0;padding:24px 36px;">
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td>
+                <div style="display:inline-block;background:#FFC300;border-radius:10px;width:40px;height:40px;line-height:40px;text-align:center;font-size:18px;vertical-align:middle;">🚗</div>
+                <span style="color:#FFFFFF;font-size:18px;font-weight:800;vertical-align:middle;margin-left:10px;">TransportJA — Admin</span>
+              </td>
+              <td align="right">
+                <span style="background:#FFC300;color:#1B2A4A;font-size:11px;font-weight:800;padding:4px 12px;border-radius:50px;letter-spacing:.5px;">NEW BOOKING</span>
+              </td>
+            </tr>
+            <tr><td colspan="2" style="padding-top:18px;">
+              <h1 style="color:#FFFFFF;font-size:22px;margin:0 0 4px;font-weight:800;">Booking {{booking_ref}}</h1>
+              <p style="color:rgba(255,255,255,.6);font-size:13px;margin:0;">{{service_type}} — received just now</p>
+            </td></tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- URGENT ACTION BAR -->
+      <tr>
+        <td style="background:#FFC300;padding:14px 36px;">
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td style="font-size:13px;color:#1B2A4A;font-weight:700;">⚡ Action Required — Assign a driver and confirm via WhatsApp.</td>
+              <td align="right">
+                <a href="{{whatsapp_link}}" target="_blank"
+                   style="background:#1B2A4A;color:#FFC300;font-size:12px;font-weight:700;padding:8px 16px;border-radius:50px;text-decoration:none;">
+                  Reply on WhatsApp
+                </a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- BODY -->
+      <tr>
+        <td style="background:#FFFFFF;padding:32px 36px;">
+
+          <!-- CUSTOMER INFO -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;border-radius:12px;overflow:hidden;margin-bottom:20px;">
+            <tr><td style="background:#243460;padding:12px 20px;">
+              <p style="margin:0;color:#FFFFFF;font-size:13px;font-weight:700;">👤 &nbsp;Customer Details</p>
+            </td></tr>
+            <tr><td style="padding:0 20px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;width:38%;">Name</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:700;">{{customer_name}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Email</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">
+                    <a href="mailto:{{customer_email}}" style="color:#1B2A4A;">{{customer_email}}</a>
+                  </td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Phone</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">
+                    <a href="tel:{{customer_phone}}" style="color:#1B2A4A;">{{customer_phone}}</a>
+                  </td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">WhatsApp</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{customer_wa}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Hotel</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{hotel}}</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <!-- TRIP DETAILS -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;border-radius:12px;overflow:hidden;margin-bottom:20px;">
+            <tr><td style="background:#243460;padding:12px 20px;">
+              <p style="margin:0;color:#FFFFFF;font-size:13px;font-weight:700;">🗺️ &nbsp;Trip Details</p>
+            </td></tr>
+            <tr><td style="padding:0 20px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;width:38%;">Service</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:700;">{{service_type}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Pick-up</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{pickup}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Drop-off</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{dropoff}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Date &amp; Time</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:700;color:#DC3545;">{{date_time}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Passengers</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{passengers}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Luggage</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{luggage}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Vehicle</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:700;">{{vehicle}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Return Trip</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{return_trip}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Flight No.</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{flight_number}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Special Notes</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{special_notes}}</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <!-- PAYMENT -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;border-radius:12px;overflow:hidden;margin-bottom:24px;">
+            <tr><td style="background:#243460;padding:12px 20px;">
+              <p style="margin:0;color:#FFFFFF;font-size:13px;font-weight:700;">💰 &nbsp;Payment</p>
+            </td></tr>
+            <tr><td style="padding:0 20px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;width:38%;">Base Fare</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;text-align:right;">{{base_price}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Return</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;text-align:right;">{{return_price}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Service Fee</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;text-align:right;">{{service_fee}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:14px;color:#1B2A4A;font-weight:800;border-top:2px solid #E2E8F0;">Total</td>
+                  <td style="padding:11px 0;font-size:18px;color:#009E60;font-weight:800;text-align:right;border-top:2px solid #E2E8F0;">{{total_price}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0 14px;font-size:13px;color:#6C757D;">Payment Method</td>
+                  <td style="padding:8px 0 14px;font-size:13px;color:#1B2A4A;font-weight:700;text-align:right;text-transform:capitalize;">{{payment_method}}</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <!-- ACTION BUTTONS -->
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td style="padding-right:8px;" width="50%">
+                <a href="{{whatsapp_link}}" target="_blank"
+                   style="display:block;text-align:center;background:#25D366;color:#FFFFFF;padding:13px;border-radius:50px;font-size:13px;font-weight:700;text-decoration:none;">
+                  💬 WhatsApp Customer
+                </a>
+              </td>
+              <td style="padding-left:8px;" width="50%">
+                <a href="mailto:{{customer_email}}"
+                   style="display:block;text-align:center;background:#1B2A4A;color:#FFFFFF;padding:13px;border-radius:50px;font-size:13px;font-weight:700;text-decoration:none;">
+                  📧 Email Customer
+                </a>
+              </td>
+            </tr>
+          </table>
+
+        </td>
+      </tr>
+
+      <!-- FOOTER -->
+      <tr>
+        <td style="background:#0D1729;border-radius:0 0 14px 14px;padding:20px 36px;text-align:center;">
+          <p style="margin:0;color:rgba(255,255,255,.4);font-size:12px;">
+            Transportation Booking JA — Internal notification &nbsp;·&nbsp; Ref: {{booking_ref}}
+            <br>© {{year}} Transportation Booking JA
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </td></tr>
+</table>
+
+</body>
+</html>

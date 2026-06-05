@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Ride – Transportation Booking JA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- EmailJS SDK — loaded here so booking.js can initialise it on first send -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+    <style>
+        :root {
+            --primary:   #1B2A4A;
+            --primary-lt:#243460;
+            --gold:      #FFC300;
+            --gold-dk:   #E6AE00;
+            --green:     #009E60;
+            --green-dk:  #007A4A;
+            --red:       #DC3545;
+            --white:     #FFFFFF;
+            --light:     #F4F6F8;
+            --gray:      #6C757D;
+            --border:    #E2E8F0;
+            --dark:      #212529;
+            --shadow:    0 4px 20px rgba(0,0,0,.10);
+            --shadow-h:  0 8px 32px rgba(0,0,0,.16);
+            --radius:    12px;
+            --radius-sm: 8px;
+            --ease:      all .3s ease;
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Inter',sans-serif; color:var(--primary); background:var(--light); line-height:1.6; overflow-x:hidden; }
+
+        /* ── HEADER ── */
+        .header { background:var(--primary); padding:14px 0; position:sticky; top:0; z-index:1000; box-shadow:0 2px 20px rgba(0,0,0,.25); }
+        .nav-wrap { max-width:1200px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+        .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+        .logo-icon { width:42px; height:42px; background:var(--gold); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--primary); }
+        .logo-text { display:flex; flex-direction:column; line-height:1.2; }
+        .logo-name  { font-size:16px; font-weight:800; color:#fff; }
+        .logo-sub   { font-size:10px; font-weight:600; color:var(--gold); letter-spacing:.5px; text-transform:uppercase; }
+        .nav-links  { display:flex; align-items:center; gap:24px; list-style:none; }
+        .nav-links a { text-decoration:none; color:rgba(255,255,255,.8); font-weight:500; font-size:14px; transition:var(--ease); }
+        .nav-links a:hover { color:var(--gold); }
+        .nav-cta { background:var(--gold)!important; color:var(--primary)!important; padding:9px 20px; border-radius:50px; font-weight:700!important; }
+        .nav-cta:hover { background:var(--gold-dk)!important; }
+        .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:4px; }
+        .hamburger span { display:block; width:24px; height:2px; background:#fff; border-radius:2px; }
+        .mobile-nav { display:none; position:fixed; inset:0; background:var(--primary); z-index:999; flex-direction:column; align-items:center; justify-content:center; gap:28px; }
+        .mobile-nav.open { display:flex; }
+        .mobile-nav a { font-size:22px; font-weight:700; color:#fff; text-decoration:none; }
+        .mobile-nav a:hover { color:var(--gold); }
+        .mnav-close { position:absolute; top:22px; right:22px; background:none; border:none; color:#fff; font-size:26px; cursor:pointer; }
+
+        /* ── PAGE HERO BANNER ── */
+        .page-banner {
+            background:linear-gradient(135deg,#0d1b35,#1B2A4A 60%,#1a3a2a);
+            padding:48px 24px 52px; text-align:center; position:relative; overflow:hidden;
+        }
+        .page-banner::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E"); }
+        .page-banner h1 { font-family:'Playfair Display',serif; font-size:clamp(28px,4vw,42px); color:#fff; font-weight:800; margin-bottom:8px; position:relative; }
+        .page-banner h1 span { color:var(--gold); }
+        .page-banner p  { font-size:15px; color:rgba(255,255,255,.7); position:relative; }
+
+        /* ── PROGRESS BAR ── */
+        .progress-wrap { background:#fff; border-bottom:1px solid var(--border); padding:0 24px; position:sticky; top:70px; z-index:100; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+        .progress-inner { max-width:900px; margin:0 auto; display:flex; align-items:center; }
+        .prog-step {
+            flex:1; display:flex; align-items:center; flex-direction:column; padding:16px 8px;
+            cursor:pointer; position:relative;
+        }
+        .prog-step:not(:last-child)::after {
+            content:''; position:absolute; top:24px; right:-50%; width:100%;
+            height:2px; background:var(--border); z-index:0;
+        }
+        .prog-step.done:not(:last-child)::after  { background:var(--green); }
+        .prog-step.active:not(:last-child)::after { background:var(--border); }
+        .prog-dot {
+            width:36px; height:36px; border-radius:50%; border:2px solid var(--border);
+            display:flex; align-items:center; justify-content:center;
+            font-size:14px; font-weight:700; color:var(--gray);
+            background:#fff; z-index:1; transition:var(--ease); margin-bottom:6px;
+        }
+        .prog-step.active .prog-dot { border-color:var(--gold); background:var(--gold); color:var(--primary); }
+        .prog-step.done   .prog-dot { border-color:var(--green); background:var(--green); color:#fff; }
+        .prog-label { font-size:11px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; }
+        .prog-step.active .prog-label { color:var(--primary); }
+        .prog-step.done   .prog-label { color:var(--green); }
+
+        /* ── LAYOUT ── */
+        .booking-layout {
+            max-width:1200px; margin:0 auto; padding:36px 24px 60px;
+            display:grid; grid-template-columns:1fr 360px; gap:28px; align-items:start;
+        }
+
+        /* ── FORM PANEL ── */
+        .form-panel { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+        .step-section { display:none; padding:36px; animation:fadeIn .3s ease; }
+        .step-section.active { display:block; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        .step-heading { margin-bottom:28px; }
+        .step-heading h2 { font-size:22px; font-weight:800; color:var(--primary); margin-bottom:4px; }
+        .step-heading p  { font-size:14px; color:var(--gray); }
+
+        /* service type cards */
+        .svc-type-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+        .svc-type-card {
+            border:2px solid var(--border); border-radius:var(--radius); padding:20px 14px;
+            text-align:center; cursor:pointer; transition:var(--ease); position:relative; user-select:none;
+        }
+        .svc-type-card:hover { border-color:var(--gold); box-shadow:var(--shadow); }
+        .svc-type-card.selected { border-color:var(--gold); background:rgba(255,195,0,.06); }
+        .svc-type-card .check {
+            position:absolute; top:8px; right:8px; width:20px; height:20px;
+            background:var(--gold); border-radius:50%; display:none;
+            align-items:center; justify-content:center; font-size:10px; color:var(--primary);
+        }
+        .svc-type-card.selected .check { display:flex; }
+        .svc-type-icon { font-size:28px; margin-bottom:8px; }
+        .svc-type-name { font-size:13px; font-weight:700; color:var(--primary); }
+        .svc-type-desc { font-size:11px; color:var(--gray); margin-top:3px; }
+
+        /* form fields */
+        .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+        .fg { margin-bottom:18px; }
+        .fg label {
+            display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700;
+            color:var(--primary); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px;
+        }
+        .fg label i { color:var(--gold); font-size:11px; }
+        .fc {
+            width:100%; padding:12px 14px; border:1.5px solid var(--border);
+            border-radius:var(--radius-sm); font-size:14px; font-family:'Inter',sans-serif;
+            color:var(--primary); transition:var(--ease); background:#fff; appearance:auto;
+        }
+        .fc:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,195,0,.15); }
+        .fc.error  { border-color:var(--red); }
+        .err-msg   { font-size:12px; color:var(--red); margin-top:4px; display:none; }
+        .err-msg.show { display:block; }
+        textarea.fc { resize:vertical; min-height:90px; }
+
+        /* toggle */
+        .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:var(--light); border-radius:var(--radius-sm); margin-bottom:18px; }
+        .toggle-row label { font-size:14px; font-weight:600; color:var(--primary); }
+        .toggle-row small  { font-size:12px; color:var(--gray); display:block; }
+        .toggle { position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+        .toggle input { opacity:0; width:0; height:0; }
+        .slider { position:absolute; inset:0; background:var(--border); border-radius:26px; cursor:pointer; transition:var(--ease); }
+        .slider::before { content:''; position:absolute; height:20px; width:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:var(--ease); }
+        input:checked + .slider { background:var(--green); }
+        input:checked + .slider::before { transform:translateX(20px); }
+
+        /* vehicle cards */
+        .vehicle-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .veh-card {
+            border:2px solid var(--border); border-radius:var(--radius);
+            overflow:hidden; cursor:pointer; transition:var(--ease); position:relative;
+        }
+        .veh-card:hover { border-color:var(--gold); box-shadow:var(--shadow); }
+        .veh-card.selected { border-color:var(--gold); }
+        .veh-card.disabled { opacity:.4; pointer-events:none; }
+        .veh-card .check { position:absolute; top:10px; right:10px; width:22px; height:22px; background:var(--gold); border-radius:50%; display:none; align-items:center; justify-content:center; font-size:11px; color:var(--primary); }
+        .veh-card.selected .check { display:flex; }
+        .veh-thumb { height:110px; display:flex; align-items:center; justify-content:center; font-size:52px; }
+        .vt-sedan { background:linear-gradient(135deg,#1B2A4A,#243460); }
+        .vt-suv   { background:linear-gradient(135deg,#1a3a2a,#009E60); }
+        .vt-van   { background:linear-gradient(135deg,#3D2B00,#FFC300); color:#1B2A4A!important; }
+        .vt-bus   { background:linear-gradient(135deg,#2A1A1A,#8B0000); }
+        .veh-info { padding:14px; }
+        .veh-info h4 { font-size:15px; font-weight:700; margin-bottom:4px; }
+        .veh-caps { display:flex; gap:10px; margin-bottom:8px; }
+        .veh-caps span { font-size:11px; color:var(--gray); display:flex; align-items:center; gap:3px; }
+        .veh-caps i { color:var(--gold-dk); }
+        .veh-price { font-size:17px; font-weight:800; color:var(--primary); }
+        .veh-price small { font-size:11px; font-weight:400; color:var(--gray); }
+        .unavail-tag { font-size:10px; font-weight:700; color:var(--red); background:rgba(220,53,69,.1); padding:2px 8px; border-radius:50px; }
+
+        /* step nav buttons */
+        .step-nav { display:flex; justify-content:space-between; align-items:center; margin-top:28px; padding-top:22px; border-top:1px solid var(--border); }
+        .btn-prev { background:transparent; color:var(--gray); border:1.5px solid var(--border); padding:13px 26px; border-radius:50px; font-weight:600; font-size:14px; cursor:pointer; transition:var(--ease); display:flex; align-items:center; gap:6px; }
+        .btn-prev:hover { border-color:var(--primary); color:var(--primary); }
+        .btn-next { background:var(--gold); color:var(--primary); border:none; padding:13px 32px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; transition:var(--ease); display:flex; align-items:center; gap:6px; }
+        .btn-next:hover { background:var(--gold-dk); transform:translateY(-2px); box-shadow:0 6px 20px rgba(255,195,0,.4); }
+        .btn-submit { background:var(--green); color:#fff; border:none; padding:14px 36px; border-radius:50px; font-weight:700; font-size:15px; cursor:pointer; transition:var(--ease); display:flex; align-items:center; gap:8px; }
+        .btn-submit:hover { background:var(--green-dk); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,158,96,.4); }
+
+        /* review step */
+        .review-block { background:var(--light); border-radius:var(--radius-sm); padding:20px; margin-bottom:16px; }
+        .review-block-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+        .review-block-head h4 { font-size:14px; font-weight:700; color:var(--primary); }
+        .edit-link { font-size:12px; color:var(--gold-dk); font-weight:600; text-decoration:none; cursor:pointer; display:flex; align-items:center; gap:4px; border:none; background:none; }
+        .edit-link:hover { color:var(--primary); }
+        .review-row { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:7px 0; border-bottom:1px solid #E2E8F0; }
+        .review-row:last-child { border-bottom:none; padding-bottom:0; }
+        .review-lbl { font-size:13px; color:var(--gray); }
+        .review-val { font-size:13px; font-weight:600; color:var(--primary); text-align:right; max-width:200px; }
+
+        /* payment options */
+        .payment-opts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+        .pay-opt { border:2px solid var(--border); border-radius:var(--radius-sm); padding:14px 10px; text-align:center; cursor:pointer; transition:var(--ease); }
+        .pay-opt:hover { border-color:var(--gold); }
+        .pay-opt.selected { border-color:var(--gold); background:rgba(255,195,0,.06); }
+        .pay-opt i { font-size:22px; color:var(--primary); margin-bottom:6px; display:block; }
+        .pay-opt span { font-size:12px; font-weight:700; color:var(--primary); }
+
+        /* ── ORDER SUMMARY SIDEBAR ── */
+        .summary-sidebar { position:sticky; top:160px; }
+        .summary-card { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+        .summary-head { background:var(--primary); padding:20px 22px; }
+        .summary-head h3 { font-size:16px; font-weight:700; color:#fff; margin-bottom:2px; }
+        .summary-head p  { font-size:12px; color:rgba(255,255,255,.6); }
+        .summary-body { padding:20px 22px; }
+        .sum-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+        .sum-row:last-of-type { border-bottom:none; }
+        .sum-lbl { font-size:13px; color:var(--gray); display:flex; align-items:center; gap:6px; }
+        .sum-lbl i { color:var(--gold-dk); width:14px; }
+        .sum-val { font-size:13px; font-weight:600; color:var(--primary); text-align:right; max-width:160px; }
+        .sum-val.placeholder { color:var(--border); font-style:italic; font-weight:400; }
+        .price-box { background:var(--light); border-radius:var(--radius-sm); padding:16px 18px; margin-top:16px; }
+        .price-breakdown { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+        .pr-row { display:flex; justify-content:space-between; font-size:13px; }
+        .pr-row span:first-child { color:var(--gray); }
+        .pr-row span:last-child  { color:var(--primary); font-weight:600; }
+        .pr-total { display:flex; justify-content:space-between; padding-top:10px; border-top:2px solid var(--border); }
+        .pr-total span:first-child { font-size:14px; font-weight:700; color:var(--primary); }
+        .pr-total span:last-child  { font-size:20px; font-weight:800; color:var(--primary); }
+        .pr-note { font-size:11px; color:var(--gray); margin-top:8px; }
+        .summary-trust { padding:16px 22px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
+        .trust-row { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--gray); }
+        .trust-row i { color:var(--green); width:14px; }
+        .whatsapp-btn { display:flex; align-items:center; justify-content:center; gap:8px; background:#25D366; color:#fff; padding:12px; border-radius:var(--radius-sm); font-size:14px; font-weight:700; text-decoration:none; margin:16px 22px; transition:var(--ease); }
+        .whatsapp-btn:hover { background:#1eb85a; transform:translateY(-2px); }
+
+        /* ── SUCCESS STATE ── */
+        .success-wrap { display:none; padding:52px 36px; text-align:center; }
+        .success-wrap.show { display:block; }
+        .success-icon { width:80px; height:80px; background:rgba(0,158,96,.12); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:36px; color:var(--green); }
+        .success-wrap h2 { font-family:'Playfair Display',serif; font-size:28px; font-weight:800; color:var(--primary); margin-bottom:10px; }
+        .success-wrap p  { font-size:15px; color:var(--gray); max-width:420px; margin:0 auto 28px; line-height:1.7; }
+        .booking-ref { background:var(--light); border-radius:var(--radius-sm); padding:16px 24px; display:inline-block; margin-bottom:28px; }
+        .booking-ref small { font-size:12px; color:var(--gray); text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:4px; }
+        .booking-ref strong { font-size:24px; font-weight:800; color:var(--primary); letter-spacing:2px; }
+        .success-actions { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+        .btn-green { background:var(--green); color:#fff; padding:13px 28px; border-radius:50px; font-weight:700; font-size:14px; text-decoration:none; transition:var(--ease); display:inline-flex; align-items:center; gap:7px; border:none; cursor:pointer; }
+        .btn-green:hover { background:var(--green-dk); transform:translateY(-2px); }
+        .btn-outline-p { background:transparent; color:var(--primary); padding:13px 28px; border-radius:50px; font-weight:600; font-size:14px; text-decoration:none; border:2px solid var(--border); transition:var(--ease); display:inline-flex; align-items:center; gap:7px; }
+        .btn-outline-p:hover { border-color:var(--primary); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width:900px) {
+            .booking-layout { grid-template-columns:1fr; }
+            .summary-sidebar { position:static; }
+        }
+        @media (max-width:700px) {
+            .nav-links { display:none; }
+            .hamburger { display:flex; }
+            .svc-type-grid { grid-template-columns:repeat(2,1fr); }
+            .vehicle-grid  { grid-template-columns:1fr; }
+            .form-row-2, .form-row-3 { grid-template-columns:1fr; }
+            .payment-opts  { grid-template-columns:1fr; }
+            .step-section  { padding:24px 18px; }
+            .prog-label    { display:none; }
+            .prog-dot      { width:30px; height:30px; font-size:12px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <nav class="nav-wrap">
+        <a href="index.html" class="logo">
+            <div class="logo-icon"><i class="fas fa-car"></i></div>
+            <div class="logo-text">
+                <span class="logo-name">TransportJA</span>
+                <span class="logo-sub">Jamaica's Ride</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html#services">Services</a></li>
+            <li><a href="index.html#fleet">Fleet</a></li>
+            <li><a href="index.html#routes">Routes</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+            <li><a href="booking.html" class="nav-cta"><i class="fas fa-calendar-check"></i> Book Now</a></li>
+        </ul>
+        <button class="hamburger" id="hambBtn" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+    <button class="mnav-close" id="mnavClose"><i class="fas fa-times"></i></button>
+    <a href="index.html#services" onclick="closeNav()">Services</a>
+    <a href="index.html#fleet"    onclick="closeNav()">Fleet</a>
+    <a href="index.html#routes"   onclick="closeNav()">Routes</a>
+    <a href="about.html">About</a>
+    <a href="index.html#contact"  onclick="closeNav()">Contact</a>
+    <a href="booking.html" style="color:var(--gold)!important">Book Now</a>
+</div>
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+    <h1>Book Your <span>Ride</span></h1>
+    <p>Fill in the details below and we'll confirm your booking within minutes.</p>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+    <div class="progress-inner">
+        <div class="prog-step active" id="prog-1">
+            <div class="prog-dot">1</div>
+            <div class="prog-label">Service</div>
+        </div>
+        <div class="prog-step" id="prog-2">
+            <div class="prog-dot">2</div>
+            <div class="prog-label">Trip Details</div>
+        </div>
+        <div class="prog-step" id="prog-3">
+            <div class="prog-dot">3</div>
+            <div class="prog-label">Vehicle</div>
+        </div>
+        <div class="prog-step" id="prog-4">
+            <div class="prog-dot">4</div>
+            <div class="prog-label">Your Details</div>
+        </div>
+        <div class="prog-step" id="prog-5">
+            <div class="prog-dot">5</div>
+            <div class="prog-label">Confirm</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="booking-layout">
+
+    <!-- FORM PANEL -->
+    <div class="form-panel" id="formPanel">
+
+        <!-- ── STEP 1: SERVICE TYPE ── -->
+        <div class="step-section active" id="step-1">
+            <div class="step-heading">
+                <h2>Select Your Service</h2>
+                <p>Choose the type of transportation that best fits your needs.</p>
+            </div>
+            <div class="svc-type-grid">
+                <div class="svc-type-card" data-svc="transfer" onclick="selectService(this)">
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <div class="svc-type-icon">✈️</div>
+                    <div class="svc-type-name">Airport Transfer</div>
+                    <div class="svc-type-desc">Pickup or drop-off at MBJ / KIN</div>
+                </div>
+                <div class="svc-type-card" data-svc="charter" onclick="selectService(this)">
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <div class="svc-type-icon">🚗</div>
+                    <div class="svc-type-name">Private Charter</div>
+                    <div class="svc-type-desc">Hire by the hour or full day</div>
+                </div>
+                <div class="svc-type-card" data-svc="tour" onclick="selectService(this)">
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <div class="svc-type-icon">🏖️</div>
+                    <div class="svc-type-name">Island Tour</div>
+                    <div class="svc-type-desc">Guided tours across Jamaica</div>
+                </div>
+                <div class="svc-type-card" data-svc="corporate" onclick="selectService(this)">
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <div class="svc-type-icon">💼</div>
+                    <div class="svc-type-name">Corporate Transport</div>
+                    <div class="svc-type-desc">Executive business travel</div>
+                </div>
+                <div class="svc-type-card" data-svc="event" onclick="selectService(this)">
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <div class="svc-type-icon">💍</div>
+                    <div class="svc-type-name">Event / Wedding</div>
+                    <div class="svc-type-desc">Special occasion transport</div>
+                </div>
+                <div class="svc-type-card" data-svc="group" onclick="selectService(this)">
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <div class="svc-type-icon">🚌</div>
+                    <div class="svc-type-name">Group Shuttle</div>
+                    <div class="svc-type-desc">Large groups &amp; resort transfers</div>
+                </div>
+            </div>
+            <div id="svc-err" class="err-msg" style="display:none;font-size:13px;margin-top:12px;">
+                <i class="fas fa-exclamation-circle"></i> Please select a service type to continue.
+            </div>
+            <div class="step-nav" style="justify-content:flex-end;">
+                <button class="btn-next" onclick="goNext(1)">Trip Details <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ── STEP 2: TRIP DETAILS ── -->
+        <div class="step-section" id="step-2">
+            <div class="step-heading">
+                <h2>Trip Details</h2>
+                <p>Tell us where you're going and when.</p>
+            </div>
+
+            <div class="fg">
+                <label><i class="fas fa-map-marker-alt"></i> Pick-up Location</label>
+                <input class="fc" type="text" id="pickup" placeholder="e.g. Norman Manley International Airport, Kingston" required>
+                <div class="err-msg" id="err-pickup">Please enter a pick-up location.</div>
+            </div>
+            <div class="fg">
+                <label><i class="fas fa-flag-checkered"></i> Drop-off Location</label>
+                <input class="fc" type="text" id="dropoff" placeholder="e.g. Sandals Royal Caribbean, Montego Bay" required>
+                <div class="err-msg" id="err-dropoff">Please enter a drop-off location.</div>
+            </div>
+            <div class="form-row-2">
+                <div class="fg">
+                    <label><i class="fas fa-calendar"></i> Date</label>
+                    <input class="fc" type="date" id="tripDate" required>
+                    <div class="err-msg" id="err-date">Please select a date.</div>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-clock"></i> Time</label>
+                    <input class="fc" type="time" id="tripTime" required>
+                    <div class="err-msg" id="err-time">Please select a time.</div>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="fg">
+                    <label><i class="fas fa-users"></i> Passengers</label>
+                    <select class="fc" id="passengers">
+                        <option value="1">1 Passenger</option>
+                        <option value="2">2 Passengers</option>
+                        <option value="3">3 Passengers</option>
+                        <option value="4">4 Passengers</option>
+                        <option value="5">5 Passengers</option>
+                        <option value="6" selected>6 Passengers</option>
+                        <option value="8">7–8 Passengers</option>
+                        <option value="12">9–12 Passengers</option>
+                        <option value="14">13–14 Passengers</option>
+                        <option value="20">15–20 Passengers</option>
+                        <option value="35">21–35 Passengers</option>
+                        <option value="50">36–50 Passengers</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-suitcase"></i> Luggage Pieces</label>
+                    <select class="fc" id="luggage">
+                        <option value="0">No Luggage</option>
+                        <option value="1">1 Piece</option>
+                        <option value="2">2 Pieces</option>
+                        <option value="3">3 Pieces</option>
+                        <option value="4" selected>4 Pieces</option>
+                        <option value="5+">5+ Pieces</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Flight number (shown for airport transfer) -->
+            <div class="fg" id="flightRow" style="display:none;">
+                <label><i class="fas fa-plane"></i> Flight Number <span style="font-weight:400;color:var(--gray);text-transform:none;letter-spacing:0">(optional)</span></label>
+                <input class="fc" type="text" id="flightNum" placeholder="e.g. AA1234 — we'll track your flight">
+            </div>
+
+            <div class="toggle-row">
+                <div>
+                    <label>Return Trip?</label>
+                    <small>Add a return journey to this booking</small>
+                </div>
+                <label class="toggle">
+                    <input type="checkbox" id="returnToggle" onchange="toggleReturn()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Return fields (hidden by default) -->
+            <div id="returnFields" style="display:none;">
+                <div class="form-row-2">
+                    <div class="fg">
+                        <label><i class="fas fa-calendar-alt"></i> Return Date</label>
+                        <input class="fc" type="date" id="returnDate">
+                    </div>
+                    <div class="fg">
+                        <label><i class="fas fa-clock"></i> Return Time</label>
+                        <input class="fc" type="time" id="returnTime">
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-nav">
+                <button class="btn-prev" onclick="goBack(2)"><i class="fas fa-arrow-left"></i> Back</button>
+                <button class="btn-next" onclick="goNext(2)">Select Vehicle <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ── STEP 3: VEHICLE SELECTION ── -->
+        <div class="step-section" id="step-3">
+            <div class="step-heading">
+                <h2>Choose Your Vehicle</h2>
+                <p>Vehicles are shown based on your passenger count. Select the one that suits you best.</p>
+            </div>
+            <div class="vehicle-grid" id="vehicleGrid">
+                <!-- Populated by JS -->
+            </div>
+            <div id="veh-err" class="err-msg" style="display:none;font-size:13px;margin-top:12px;">
+                <i class="fas fa-exclamation-circle"></i> Please select a vehicle to continue.
+            </div>
+            <div class="step-nav">
+                <button class="btn-prev" onclick="goBack(3)"><i class="fas fa-arrow-left"></i> Back</button>
+                <button class="btn-next" onclick="goNext(3)">Your Details <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ── STEP 4: PERSONAL DETAILS ── -->
+        <div class="step-section" id="step-4">
+            <div class="step-heading">
+                <h2>Your Details</h2>
+                <p>We need a few details to confirm your booking and send your driver information.</p>
+            </div>
+            <div class="form-row-2">
+                <div class="fg">
+                    <label><i class="fas fa-user"></i> First Name</label>
+                    <input class="fc" type="text" id="firstName" placeholder="e.g. Marcus" required>
+                    <div class="err-msg" id="err-fname">Please enter your first name.</div>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-user"></i> Last Name</label>
+                    <input class="fc" type="text" id="lastName" placeholder="e.g. Brown" required>
+                    <div class="err-msg" id="err-lname">Please enter your last name.</div>
+                </div>
+            </div>
+            <div class="fg">
+                <label><i class="fas fa-envelope"></i> Email Address</label>
+                <input class="fc" type="email" id="email" placeholder="e.g. marcus@example.com" required>
+                <div class="err-msg" id="err-email">Please enter a valid email address.</div>
+            </div>
+            <div class="form-row-2">
+                <div class="fg">
+                    <label><i class="fas fa-phone"></i> Phone Number</label>
+                    <input class="fc" type="tel" id="phone" placeholder="+1 (876) 000-0000" required>
+                    <div class="err-msg" id="err-phone">Please enter your phone number.</div>
+                </div>
+                <div class="fg">
+                    <label><i class="fab fa-whatsapp"></i> WhatsApp Number <span style="font-weight:400;color:var(--gray);text-transform:none;letter-spacing:0">(if different)</span></label>
+                    <input class="fc" type="tel" id="whatsapp" placeholder="+1 (876) 000-0000">
+                </div>
+            </div>
+            <div class="fg">
+                <label><i class="fas fa-hotel"></i> Hotel / Accommodation</label>
+                <input class="fc" type="text" id="hotel" placeholder="e.g. Sandals Montego Bay, Room 204">
+            </div>
+            <div class="fg">
+                <label><i class="fas fa-comment-alt"></i> Special Requests <span style="font-weight:400;color:var(--gray);text-transform:none;letter-spacing:0">(optional)</span></label>
+                <textarea class="fc" id="notes" placeholder="Child seat needed, wheelchair accessible vehicle, stop along the route, etc."></textarea>
+            </div>
+            <div class="step-nav">
+                <button class="btn-prev" onclick="goBack(4)"><i class="fas fa-arrow-left"></i> Back</button>
+                <button class="btn-next" onclick="goNext(4)">Review Booking <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ── STEP 5: REVIEW & CONFIRM ── -->
+        <div class="step-section" id="step-5">
+            <div class="step-heading">
+                <h2>Review &amp; Confirm</h2>
+                <p>Please check everything looks correct before confirming.</p>
+            </div>
+
+            <div class="review-block">
+                <div class="review-block-head">
+                    <h4><i class="fas fa-concierge-bell" style="color:var(--gold-dk);margin-right:6px"></i>Service</h4>
+                    <button class="edit-link" onclick="goToStep(1)"><i class="fas fa-pen"></i> Edit</button>
+                </div>
+                <div class="review-row"><span class="review-lbl">Type</span><span class="review-val" id="rv-service">—</span></div>
+            </div>
+
+            <div class="review-block">
+                <div class="review-block-head">
+                    <h4><i class="fas fa-route" style="color:var(--gold-dk);margin-right:6px"></i>Trip</h4>
+                    <button class="edit-link" onclick="goToStep(2)"><i class="fas fa-pen"></i> Edit</button>
+                </div>
+                <div class="review-row"><span class="review-lbl">From</span><span class="review-val" id="rv-pickup">—</span></div>
+                <div class="review-row"><span class="review-lbl">To</span><span class="review-val" id="rv-dropoff">—</span></div>
+                <div class="review-row"><span class="review-lbl">Date &amp; Time</span><span class="review-val" id="rv-datetime">—</span></div>
+                <div class="review-row"><span class="review-lbl">Passengers</span><span class="review-val" id="rv-passengers">—</span></div>
+                <div class="review-row"><span class="review-lbl">Luggage</span><span class="review-val" id="rv-luggage">—</span></div>
+                <div class="review-row" id="rv-return-row" style="display:none;"><span class="review-lbl">Return</span><span class="review-val" id="rv-return">—</span></div>
+            </div>
+
+            <div class="review-block">
+                <div class="review-block-head">
+                    <h4><i class="fas fa-car" style="color:var(--gold-dk);margin-right:6px"></i>Vehicle</h4>
+                    <button class="edit-link" onclick="goToStep(3)"><i class="fas fa-pen"></i> Edit</button>
+                </div>
+                <div class="review-row"><span class="review-lbl">Type</span><span class="review-val" id="rv-vehicle">—</span></div>
+                <div class="review-row"><span class="review-lbl">Base Fare</span><span class="review-val" id="rv-price">—</span></div>
+            </div>
+
+            <div class="review-block">
+                <div class="review-block-head">
+                    <h4><i class="fas fa-user" style="color:var(--gold-dk);margin-right:6px"></i>Contact</h4>
+                    <button class="edit-link" onclick="goToStep(4)"><i class="fas fa-pen"></i> Edit</button>
+                </div>
+                <div class="review-row"><span class="review-lbl">Name</span><span class="review-val" id="rv-name">—</span></div>
+                <div class="review-row"><span class="review-lbl">Email</span><span class="review-val" id="rv-email">—</span></div>
+                <div class="review-row"><span class="review-lbl">Phone</span><span class="review-val" id="rv-phone">—</span></div>
+            </div>
+
+            <div class="step-heading" style="margin-top:24px;">
+                <h2 style="font-size:18px;">Payment Method</h2>
+                <p>Choose how you'd like to pay. Full payment is due to the driver / upon confirmation.</p>
+            </div>
+            <div class="payment-opts">
+                <div class="pay-opt selected" data-pay="cash" onclick="selectPay(this)">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Cash</span>
+                </div>
+                <div class="pay-opt" data-pay="card" onclick="selectPay(this)">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Credit / Debit Card</span>
+                </div>
+                <div class="pay-opt" data-pay="transfer" onclick="selectPay(this)">
+                    <i class="fas fa-university"></i>
+                    <span>Bank Transfer</span>
+                </div>
+            </div>
+
+            <div style="background:rgba(255,195,0,.1);border:1px solid rgba(255,195,0,.4);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:8px;font-size:13px;color:var(--primary);display:flex;align-items:flex-start;gap:10px;">
+                <i class="fas fa-info-circle" style="color:var(--gold-dk);margin-top:2px;flex-shrink:0"></i>
+                <span>By confirming, you agree to our <a href="#" style="color:var(--gold-dk);font-weight:700;">Terms of Service</a>. A confirmation message will be sent to your email and WhatsApp within 15 minutes.</span>
+            </div>
+
+            <div class="step-nav">
+                <button class="btn-prev" onclick="goBack(5)"><i class="fas fa-arrow-left"></i> Back</button>
+                <button class="btn-submit" onclick="submitBooking()"><i class="fas fa-check-circle"></i> Confirm Booking</button>
+            </div>
+        </div>
+
+        <!-- ── SUCCESS STATE ── -->
+        <div class="success-wrap" id="successWrap">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h2>Booking Confirmed!</h2>
+            <p>Thank you! Your booking has been received. We'll send your driver details and confirmation to your email and WhatsApp within 15 minutes.</p>
+            <div class="booking-ref">
+                <small>Your Booking Reference</small>
+                <strong id="bookingRef">TBJA-0000</strong>
+            </div>
+            <div class="success-actions">
+                <a href="https://wa.me/18761234567" target="_blank" rel="noopener" class="btn-green"><i class="fab fa-whatsapp"></i> Message Us on WhatsApp</a>
+                <a href="index.html" class="btn-outline-p"><i class="fas fa-home"></i> Back to Home</a>
+            </div>
+        </div>
+
+    </div><!-- /form-panel -->
+
+    <!-- ORDER SUMMARY SIDEBAR -->
+    <aside class="summary-sidebar">
+        <div class="summary-card">
+            <div class="summary-head">
+                <h3>Booking Summary</h3>
+                <p>Updates as you fill each step</p>
+            </div>
+            <div class="summary-body">
+                <div class="sum-row">
+                    <span class="sum-lbl"><i class="fas fa-concierge-bell"></i> Service</span>
+                    <span class="sum-val placeholder" id="sum-service">Not selected</span>
+                </div>
+                <div class="sum-row">
+                    <span class="sum-lbl"><i class="fas fa-map-marker-alt"></i> From</span>
+                    <span class="sum-val placeholder" id="sum-pickup">—</span>
+                </div>
+                <div class="sum-row">
+                    <span class="sum-lbl"><i class="fas fa-flag-checkered"></i> To</span>
+                    <span class="sum-val placeholder" id="sum-dropoff">—</span>
+                </div>
+                <div class="sum-row">
+                    <span class="sum-lbl"><i class="fas fa-calendar"></i> Date</span>
+                    <span class="sum-val placeholder" id="sum-date">—</span>
+                </div>
+                <div class="sum-row">
+                    <span class="sum-lbl"><i class="fas fa-users"></i> Passengers</span>
+                    <span class="sum-val placeholder" id="sum-pax">—</span>
+                </div>
+                <div class="sum-row">
+                    <span class="sum-lbl"><i class="fas fa-car"></i> Vehicle</span>
+                    <span class="sum-val placeholder" id="sum-vehicle">—</span>
+                </div>
+            </div>
+            <div class="price-box">
+                <div class="price-breakdown">
+                    <div class="pr-row"><span>Base Fare</span><span id="pb-base">—</span></div>
+                    <div class="pr-row"><span>Return Trip</span><span id="pb-return">—</span></div>
+                    <div class="pr-row"><span>Service Fee</span><span id="pb-fee">—</span></div>
+                </div>
+                <div class="pr-total">
+                    <span>Total (USD)</span>
+                    <span id="pb-total">—</span>
+                </div>
+                <p class="pr-note">* Prices are estimates. Final fare confirmed upon booking.</p>
+            </div>
+            <div class="summary-trust">
+                <div class="trust-row"><i class="fas fa-shield-alt"></i> Licensed &amp; fully insured</div>
+                <div class="trust-row"><i class="fas fa-clock"></i> On-time or next ride free</div>
+                <div class="trust-row"><i class="fas fa-lock"></i> Secure booking process</div>
+                <div class="trust-row"><i class="fas fa-star"></i> 4.9★ average rating</div>
+            </div>
+        </div>
+        <a href="https://wa.me/18761234567" target="_blank" rel="noopener" class="whatsapp-btn">
+            <i class="fab fa-whatsapp"></i> Need help? Chat with us
+        </a>
+    </aside>
+
+</div><!-- /booking-layout -->
+
+<!-- FOOTER (minimal) -->
+<footer style="background:#0D1729;color:rgba(255,255,255,.5);text-align:center;padding:22px 24px;font-size:13px;">
+    <p>&copy; 2025 Transportation Booking JA &mdash; <a href="index.html" style="color:var(--gold);text-decoration:none;">Home</a> &nbsp;|&nbsp; <a href="index.html#contact" style="color:rgba(255,255,255,.5);text-decoration:none;">Contact</a></p>
+</footer>
+
+<script src="Js/booking.js"></script>
+<script>
+    // ── DATA ──────────────────────────────────────────────────────
+    const SERVICE_LABELS = {
+        transfer:  'Airport Transfer',
+        charter:   'Private Charter',
+        tour:      'Island Tour',
+        corporate: 'Corporate Transport',
+        event:     'Event / Wedding',
+        group:     'Group Shuttle'
+    };
+
+    const VEHICLES = [
+        { id:'sedan', name:'Executive Sedan', emoji:'🚗', cls:'vt-sedan', minPax:1, maxPax:3,  basePrice:45,  badge:'Popular',   caps:['1–3 pax','A/C','Wi-Fi'] },
+        { id:'suv',   name:'SUV / 4×4',       emoji:'🚙', cls:'vt-suv',   minPax:1, maxPax:6,  basePrice:60,  badge:'Best Value', caps:['1–6 pax','A/C','Luggage'] },
+        { id:'van',   name:'Mini Bus / Van',   emoji:'🚐', cls:'vt-van',   minPax:4, maxPax:14, basePrice:90,  badge:'Group Pick', caps:['7–14 pax','A/C','Sound'] },
+        { id:'bus',   name:'Coach Bus',        emoji:'🚌', cls:'vt-bus',   minPax:15,maxPax:50, basePrice:180, badge:'',           caps:['15–50 pax','A/C','Screen'] }
+    ];
+
+    // booking state
+    const booking = { service:'', pickup:'', dropoff:'', date:'', time:'', passengers:6, luggage:'4', flightNum:'', returnTrip:false, returnDate:'', returnTime:'', vehicle:null, firstName:'', lastName:'', email:'', phone:'', whatsapp:'', hotel:'', notes:'', payMethod:'cash' };
+
+    let currentStep = 1;
+
+    // ── INIT from URL params ──────────────────────────────────────
+    (function readParams() {
+        const p = new URLSearchParams(location.search);
+        if (p.get('type')) {
+            const el = document.querySelector(`.svc-type-card[data-svc="${p.get('type')}"]`);
+            if (el) selectService(el);
+        }
+        if (p.get('pickup'))     { document.getElementById('pickup').value     = p.get('pickup');     booking.pickup     = p.get('pickup'); }
+        if (p.get('dropoff'))    { document.getElementById('dropoff').value    = p.get('dropoff');    booking.dropoff    = p.get('dropoff'); }
+        if (p.get('date'))       { document.getElementById('tripDate').value   = p.get('date');       booking.date       = p.get('date'); }
+        if (p.get('time'))       { document.getElementById('tripTime').value   = p.get('time');       booking.time       = p.get('time'); }
+        if (p.get('passengers')) { document.getElementById('passengers').value = p.get('passengers'); booking.passengers = parseInt(p.get('passengers'))||6; }
+        if (p.get('vehicle')) {
+            booking.vehicle = VEHICLES.find(v => v.id === p.get('vehicle')) || null;
+        }
+        updateSummary();
+    })();
+
+    // Set min date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tripDate').min  = today;
+    document.getElementById('returnDate').min = today;
+    if (!document.getElementById('tripDate').value) document.getElementById('tripDate').value = today;
+
+    // ── NAVIGATION ───────────────────────────────────────────────
+    function goToStep(n) {
+        document.getElementById(`step-${currentStep}`).classList.remove('active');
+        document.getElementById(`prog-${currentStep}`).classList.remove('active');
+        document.getElementById(`prog-${currentStep}`).classList.add('done');
+        currentStep = n;
+        document.getElementById(`step-${currentStep}`).classList.add('active');
+        // fix prog indicators
+        for(let i=1;i<=5;i++){
+            const el = document.getElementById(`prog-${i}`);
+            el.classList.remove('active','done');
+            if(i < n) el.classList.add('done');
+            else if(i === n) el.classList.add('active');
+        }
+        window.scrollTo({top:0,behavior:'smooth'});
+        updateSummary();
+    }
+
+    function goNext(from) {
+        if (!validateStep(from)) return;
+        collectStep(from);
+        if (from < 5) goToStep(from + 1);
+        if (from === 2) renderVehicles();
+        if (from === 4) populateReview();
+    }
+
+    function goBack(from) {
+        if (from > 1) goToStep(from - 1);
+    }
+
+    // ── VALIDATION ───────────────────────────────────────────────
+    function validateStep(step) {
+        let ok = true;
+        if (step === 1) {
+            if (!booking.service) { showErr('svc-err'); ok = false; } else hideErr('svc-err');
+        }
+        if (step === 2) {
+            ok = validateField('pickup',  'err-pickup',  v => v.trim().length > 2) && ok;
+            ok = validateField('dropoff', 'err-dropoff', v => v.trim().length > 2) && ok;
+            ok = validateField('tripDate','err-date',    v => !!v) && ok;
+            ok = validateField('tripTime','err-time',    v => !!v) && ok;
+        }
+        if (step === 3) {
+            if (!booking.vehicle) { showErr('veh-err'); ok = false; } else hideErr('veh-err');
+        }
+        if (step === 4) {
+            ok = validateField('firstName','err-fname', v => v.trim().length > 1) && ok;
+            ok = validateField('lastName', 'err-lname', v => v.trim().length > 1) && ok;
+            ok = validateField('email',    'err-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && ok;
+            ok = validateField('phone',    'err-phone', v => v.trim().length > 6) && ok;
+        }
+        return ok;
+    }
+
+    function validateField(id, errId, test) {
+        const el = document.getElementById(id);
+        const valid = test(el.value);
+        el.classList.toggle('error', !valid);
+        document.getElementById(errId).classList.toggle('show', !valid);
+        return valid;
+    }
+
+    function showErr(id) { document.getElementById(id).style.display = 'flex'; document.getElementById(id).style.alignItems = 'center'; document.getElementById(id).style.gap = '6px'; }
+    function hideErr(id) { document.getElementById(id).style.display = 'none'; }
+
+    // ── COLLECT DATA ─────────────────────────────────────────────
+    function collectStep(step) {
+        if (step === 2) {
+            booking.pickup     = document.getElementById('pickup').value.trim();
+            booking.dropoff    = document.getElementById('dropoff').value.trim();
+            booking.date       = document.getElementById('tripDate').value;
+            booking.time       = document.getElementById('tripTime').value;
+            booking.passengers = parseInt(document.getElementById('passengers').value) || 1;
+            booking.luggage    = document.getElementById('luggage').value;
+            booking.flightNum  = document.getElementById('flightNum').value.trim();
+            booking.returnTrip = document.getElementById('returnToggle').checked;
+            booking.returnDate = document.getElementById('returnDate').value;
+            booking.returnTime = document.getElementById('returnTime').value;
+        }
+        if (step === 4) {
+            booking.firstName = document.getElementById('firstName').value.trim();
+            booking.lastName  = document.getElementById('lastName').value.trim();
+            booking.email     = document.getElementById('email').value.trim();
+            booking.phone     = document.getElementById('phone').value.trim();
+            booking.whatsapp  = document.getElementById('whatsapp').value.trim();
+            booking.hotel     = document.getElementById('hotel').value.trim();
+            booking.notes     = document.getElementById('notes').value.trim();
+        }
+        updateSummary();
+    }
+
+    // ── SERVICE SELECTION ────────────────────────────────────────
+    function selectService(el) {
+        document.querySelectorAll('.svc-type-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        booking.service = el.dataset.svc;
+        hideErr('svc-err');
+        // show flight field for airport transfers
+        document.getElementById('flightRow').style.display = booking.service === 'transfer' ? 'block' : 'none';
+        updateSummary();
+    }
+
+    // ── RETURN TOGGLE ────────────────────────────────────────────
+    function toggleReturn() {
+        const on = document.getElementById('returnToggle').checked;
+        document.getElementById('returnFields').style.display = on ? 'block' : 'none';
+        booking.returnTrip = on;
+        updateSummary();
+    }
+
+    // ── VEHICLE RENDERING ────────────────────────────────────────
+    function renderVehicles() {
+        const pax = booking.passengers;
+        const grid = document.getElementById('vehicleGrid');
+        grid.innerHTML = '';
+        VEHICLES.forEach(v => {
+            const fits = pax <= v.maxPax;
+            const isSel = booking.vehicle && booking.vehicle.id === v.id;
+            const card = document.createElement('div');
+            card.className = `veh-card${isSel ? ' selected' : ''}${!fits ? ' disabled' : ''}`;
+            card.innerHTML = `
+                <div class="check"><i class="fas fa-check"></i></div>
+                <div class="veh-thumb ${v.cls}">${v.emoji}</div>
+                <div class="veh-info">
+                    <h4>${v.name} ${v.badge ? `<span style="font-size:10px;font-weight:700;background:rgba(255,195,0,.2);color:var(--gold-dk);padding:2px 8px;border-radius:50px;vertical-align:middle">${v.badge}</span>` : ''}</h4>
+                    <div class="veh-caps">${v.caps.map(c=>`<span><i class="fas fa-check-circle"></i>${c}</span>`).join('')}</div>
+                    ${!fits ? `<p style="font-size:12px;color:var(--red);margin-bottom:6px;"><i class="fas fa-times-circle"></i> Capacity too small for ${pax} passengers</p>` : ''}
+                    <div class="veh-price">From $${v.basePrice} USD <small>/ trip</small></div>
+                </div>`;
+            if (fits) card.onclick = () => selectVehicle(card, v);
+            grid.appendChild(card);
+        });
+    }
+
+    function selectVehicle(card, v) {
+        document.querySelectorAll('.veh-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        booking.vehicle = v;
+        hideErr('veh-err');
+        updateSummary();
+    }
+
+    // ── PAYMENT ──────────────────────────────────────────────────
+    function selectPay(el) {
+        document.querySelectorAll('.pay-opt').forEach(p => p.classList.remove('selected'));
+        el.classList.add('selected');
+        booking.payMethod = el.dataset.pay;
+    }
+
+    // ── POPULATE REVIEW ──────────────────────────────────────────
+    function populateReview() {
+        setText('rv-service',   SERVICE_LABELS[booking.service] || '—');
+        setText('rv-pickup',    booking.pickup  || '—');
+        setText('rv-dropoff',   booking.dropoff || '—');
+        setText('rv-datetime',  booking.date && booking.time ? `${fmtDate(booking.date)} at ${fmtTime(booking.time)}` : '—');
+        setText('rv-passengers',`${booking.passengers} passenger${booking.passengers>1?'s':''}`);
+        setText('rv-luggage',   `${booking.luggage} piece${booking.luggage!=='1'?'s':''}`);
+        setText('rv-vehicle',   booking.vehicle ? booking.vehicle.name : '—');
+        setText('rv-price',     booking.vehicle ? `From $${booking.vehicle.basePrice} USD` : '—');
+        setText('rv-name',      booking.firstName ? `${booking.firstName} ${booking.lastName}` : '—');
+        setText('rv-email',     booking.email || '—');
+        setText('rv-phone',     booking.phone || '—');
+        const retRow = document.getElementById('rv-return-row');
+        if (booking.returnTrip && booking.returnDate) {
+            retRow.style.display = 'flex';
+            setText('rv-return', `${fmtDate(booking.returnDate)}${booking.returnTime ? ' at '+fmtTime(booking.returnTime) : ''}`);
+        } else {
+            retRow.style.display = 'none';
+        }
+    }
+
+    // ── SUBMIT ───────────────────────────────────────────────────
+    async function submitBooking() {
+        const btn = document.querySelector('.btn-submit');
+        const restore = BookingService.setButtonLoading(btn, 'Confirming…');
+
+        // Auto-save draft before submitting (cleared on success inside BookingService).
+        BookingService.saveDraft(booking);
+
+        const result = await BookingService.submit(booking);
+        restore();
+
+        if (!result.success) {
+            BookingService.showError(document.getElementById('step-5'), result.error);
+            return;
+        }
+
+        // Build a pre-filled WhatsApp link so the customer can confirm via chat.
+        const waLink = BookingService.buildWhatsAppLink({
+            ref:          result.ref,
+            serviceLabel: ({ transfer:'Airport Transfer', charter:'Private Charter', tour:'Island Tour', corporate:'Corporate Transport', event:'Event / Wedding', group:'Group Shuttle' })[booking.service] || booking.service,
+            pickup:       booking.pickup,
+            dropoff:      booking.dropoff,
+            date:         booking.date,
+            time:         booking.time,
+            passengers:   booking.passengers,
+            vehicleName:  booking.vehicle?.name || '—',
+            customerName: `${booking.firstName} ${booking.lastName}`,
+            phone:        booking.phone,
+            notes:        booking.notes,
+        });
+
+        document.getElementById('bookingRef').textContent = result.ref;
+        const waBtn = document.querySelector('.success-actions a[href*="wa.me"]');
+        if (waBtn) waBtn.href = waLink;
+
+        for (let i = 1; i <= 5; i++) {
+            document.getElementById(`step-${i}`).classList.remove('active');
+            const p = document.getElementById(`prog-${i}`);
+            p.classList.remove('active');
+            p.classList.add('done');
+            p.querySelector('.prog-dot').innerHTML = '<i class="fas fa-check" style="font-size:12px"></i>';
+        }
+        document.getElementById('successWrap').classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── SUMMARY SIDEBAR ──────────────────────────────────────────
+    function updateSummary() {
+        const sv = el => el.classList.remove('placeholder');
+        const setSum = (id, val, placeholder) => {
+            const el = document.getElementById(id);
+            if (val) { el.textContent = val; el.classList.remove('placeholder'); }
+            else     { el.textContent = placeholder||'—'; el.classList.add('placeholder'); }
+        };
+
+        setSum('sum-service', booking.service ? SERVICE_LABELS[booking.service] : '', 'Not selected');
+        setSum('sum-pickup',  booking.pickup  || '', '—');
+        setSum('sum-dropoff', booking.dropoff || '', '—');
+        setSum('sum-date',    booking.date    ? `${fmtDate(booking.date)}${booking.time?' · '+fmtTime(booking.time):''}` : '', '—');
+        setSum('sum-pax',     booking.passengers ? `${booking.passengers} passenger${booking.passengers>1?'s':''}` : '', '—');
+        setSum('sum-vehicle', booking.vehicle ? booking.vehicle.name : '', '—');
+
+        if (booking.vehicle) {
+            const base   = booking.vehicle.basePrice;
+            const ret    = booking.returnTrip ? base * 0.9 : 0;
+            const fee    = Math.round((base + ret) * 0.05);
+            const total  = base + ret + fee;
+            document.getElementById('pb-base').textContent   = `$${base}`;
+            document.getElementById('pb-return').textContent = booking.returnTrip ? `$${ret.toFixed(0)}` : '—';
+            document.getElementById('pb-fee').textContent    = `$${fee}`;
+            document.getElementById('pb-total').textContent  = `$${total.toFixed(0)}`;
+        } else {
+            ['pb-base','pb-return','pb-fee','pb-total'].forEach(id => document.getElementById(id).textContent = '—');
+        }
+    }
+
+    // ── UTILS ────────────────────────────────────────────────────
+    function setText(id, val) { document.getElementById(id).textContent = val; }
+    function fmtDate(d) {
+        if (!d) return '';
+        const [y,m,day] = d.split('-');
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+    }
+    function fmtTime(t) {
+        if (!t) return '';
+        const [h,m] = t.split(':');
+        const hr = parseInt(h);
+        return `${hr > 12 ? hr-12 : hr||12}:${m} ${hr >= 12 ? 'PM' : 'AM'}`;
+    }
+
+    // ── DRAFT AUTO-SAVE ─────────────────────────────────────────
+    // Restore draft on page load (pre-fills from a previous incomplete session).
+    (function restoreDraft() {
+        const draft = BookingService.loadDraft();
+        if (!draft) return;
+        Object.assign(booking, draft);
+        if (draft.pickup)    document.getElementById('pickup').value    = draft.pickup;
+        if (draft.dropoff)   document.getElementById('dropoff').value   = draft.dropoff;
+        if (draft.date)      document.getElementById('tripDate').value  = draft.date;
+        if (draft.time)      document.getElementById('tripTime').value  = draft.time;
+        if (draft.firstName) document.getElementById('firstName').value = draft.firstName;
+        if (draft.lastName)  document.getElementById('lastName').value  = draft.lastName;
+        if (draft.email)     document.getElementById('email').value     = draft.email;
+        if (draft.phone)     document.getElementById('phone').value     = draft.phone;
+        if (draft.hotel)     document.getElementById('hotel').value     = draft.hotel;
+        if (draft.notes)     document.getElementById('notes').value     = draft.notes;
+        if (draft.service) {
+            const el = document.querySelector(`.svc-type-card[data-svc="${draft.service}"]`);
+            if (el) selectService(el);
+        }
+        updateSummary();
+    })();
+
+    // Save draft whenever the user leaves the page mid-booking.
+    window.addEventListener('beforeunload', () => {
+        if (currentStep > 1 && currentStep < 5) BookingService.saveDraft(booking);
+    });
+
+    // ── MOBILE NAV ───────────────────────────────────────────────
+    const mobileNav = document.getElementById('mobileNav');
+    document.getElementById('hambBtn').addEventListener('click', () => {
+        mobileNav.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    });
+    function closeNav() {
+        mobileNav.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    document.getElementById('mnavClose').addEventListener('click', closeNav);
+</script>
+</body>
+</html>

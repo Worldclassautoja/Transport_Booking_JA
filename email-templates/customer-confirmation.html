@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Booking Confirmed</title>
+</head>
+<body style="margin:0;padding:0;background:#F4F6F8;font-family:'Helvetica Neue',Arial,sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;padding:32px 16px;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+      <!-- HEADER -->
+      <tr>
+        <td style="background:#1B2A4A;border-radius:14px 14px 0 0;padding:28px 36px;text-align:center;">
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td align="center">
+                <div style="display:inline-block;background:#FFC300;border-radius:10px;width:44px;height:44px;line-height:44px;text-align:center;font-size:22px;vertical-align:middle;">🚗</div>
+                <span style="color:#FFFFFF;font-size:20px;font-weight:800;vertical-align:middle;margin-left:10px;">TransportJA</span>
+              </td>
+            </tr>
+            <tr><td style="padding-top:20px;text-align:center;">
+              <div style="width:60px;height:60px;background:rgba(0,158,96,.15);border-radius:50%;margin:0 auto 12px;line-height:60px;font-size:28px;">✅</div>
+              <h1 style="color:#FFFFFF;font-size:24px;margin:0 0 6px;font-weight:800;">Booking Confirmed!</h1>
+              <p style="color:rgba(255,255,255,.7);font-size:14px;margin:0;">Your ride is booked and confirmed.</p>
+            </td></tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- REFERENCE BOX -->
+      <tr>
+        <td style="background:#FFC300;padding:18px 36px;text-align:center;">
+          <p style="margin:0;font-size:12px;font-weight:700;color:#1B2A4A;text-transform:uppercase;letter-spacing:.5px;">Your Booking Reference</p>
+          <p style="margin:4px 0 0;font-size:28px;font-weight:800;color:#1B2A4A;letter-spacing:3px;">{{booking_ref}}</p>
+        </td>
+      </tr>
+
+      <!-- BODY -->
+      <tr>
+        <td style="background:#FFFFFF;padding:36px;">
+
+          <p style="font-size:16px;color:#1B2A4A;margin:0 0 6px;">Hi <strong>{{to_name}}</strong>,</p>
+          <p style="font-size:14px;color:#6C757D;line-height:1.7;margin:0 0 28px;">
+            Thank you for booking with Transportation Booking JA! Your reservation is confirmed. Please keep this email for your records — your driver's details will be sent to you on WhatsApp at least 2 hours before your pickup time.
+          </p>
+
+          <!-- TRIP DETAILS -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;border-radius:12px;overflow:hidden;margin-bottom:24px;">
+            <tr><td style="background:#1B2A4A;padding:14px 20px;">
+              <p style="margin:0;color:#FFFFFF;font-size:14px;font-weight:700;">🗺️ &nbsp;Trip Details</p>
+            </td></tr>
+            <tr><td style="padding:0 20px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;width:40%;">Service</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{service_type}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Pick-up</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{pickup}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Drop-off</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{dropoff}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Date &amp; Time</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{date_time}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Passengers</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{passengers}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Vehicle</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{vehicle}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Return Trip</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{return_trip}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Flight Number</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{flight_number}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 0;font-size:13px;color:#6C757D;">Special Requests</td>
+                  <td style="padding:12px 0;font-size:13px;color:#1B2A4A;font-weight:600;">{{special_notes}}</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <!-- PRICE BREAKDOWN -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;border-radius:12px;overflow:hidden;margin-bottom:28px;">
+            <tr><td style="background:#1B2A4A;padding:14px 20px;">
+              <p style="margin:0;color:#FFFFFF;font-size:14px;font-weight:700;">💰 &nbsp;Price Breakdown</p>
+            </td></tr>
+            <tr><td style="padding:0 20px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Base Fare</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;text-align:right;">{{base_price}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Return Trip</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;text-align:right;">{{return_price}}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                  <td style="padding:11px 0;font-size:13px;color:#6C757D;">Service Fee</td>
+                  <td style="padding:11px 0;font-size:13px;color:#1B2A4A;font-weight:600;text-align:right;">{{service_fee}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 0 12px;font-size:15px;color:#1B2A4A;font-weight:800;border-top:2px solid #E2E8F0;">Total (USD)</td>
+                  <td style="padding:14px 0 12px;font-size:20px;color:#1B2A4A;font-weight:800;text-align:right;border-top:2px solid #E2E8F0;">{{total_price}}</td>
+                </tr>
+              </table>
+              <p style="font-size:11px;color:#6C757D;margin:0 0 16px;">* Estimate only. Final fare confirmed by driver. Payment method: {{payment_method}}.</p>
+            </td></tr>
+          </table>
+
+          <!-- WHATSAPP CTA -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+            <tr><td align="center">
+              <a href="{{whatsapp_link}}" target="_blank"
+                 style="display:inline-block;background:#25D366;color:#FFFFFF;padding:14px 32px;border-radius:50px;font-size:15px;font-weight:700;text-decoration:none;">
+                💬 &nbsp;Message Us on WhatsApp
+              </a>
+            </td></tr>
+          </table>
+
+          <!-- WHAT TO EXPECT -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;border-radius:12px;padding:20px;margin-bottom:24px;">
+            <tr><td>
+              <p style="margin:0 0 12px;font-size:14px;font-weight:700;color:#1B2A4A;">What happens next?</p>
+              <table cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="width:28px;vertical-align:top;padding-top:2px;">✅</td>
+                  <td style="font-size:13px;color:#6C757D;padding-bottom:8px;line-height:1.6;">Your booking is confirmed and in our system.</td>
+                </tr>
+                <tr>
+                  <td style="width:28px;vertical-align:top;padding-top:2px;">📱</td>
+                  <td style="font-size:13px;color:#6C757D;padding-bottom:8px;line-height:1.6;">We'll send your driver's name and number to your WhatsApp at least 2 hours before pickup.</td>
+                </tr>
+                <tr>
+                  <td style="width:28px;vertical-align:top;padding-top:2px;">✈️</td>
+                  <td style="font-size:13px;color:#6C757D;padding-bottom:8px;line-height:1.6;">If you provided a flight number, we'll track your flight and adjust for any delays automatically.</td>
+                </tr>
+                <tr>
+                  <td style="width:28px;vertical-align:top;padding-top:2px;">🚗</td>
+                  <td style="font-size:13px;color:#6C757D;line-height:1.6;">Your driver will meet you at the agreed location with a sign bearing your name.</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <p style="font-size:13px;color:#6C757D;line-height:1.7;margin:0;">
+            Need to make changes? Contact us anytime:
+            <br><strong style="color:#1B2A4A;">📞 +1 (876) 123-4567</strong>
+            &nbsp;|&nbsp;
+            <strong style="color:#1B2A4A;">📧 info@transportbookingja.com</strong>
+          </p>
+
+        </td>
+      </tr>
+
+      <!-- FOOTER -->
+      <tr>
+        <td style="background:#0D1729;border-radius:0 0 14px 14px;padding:24px 36px;text-align:center;">
+          <p style="margin:0 0 8px;color:rgba(255,255,255,.5);font-size:12px;">
+            © {{year}} Transportation Booking JA &nbsp;·&nbsp;
+            <a href="https://www.transportbookingja.com" style="color:rgba(255,195,0,.8);text-decoration:none;">transportbookingja.com</a>
+          </p>
+          <p style="margin:0;color:rgba(255,255,255,.3);font-size:11px;">
+            This email was sent because a booking was placed on our website. Reference: {{booking_ref}}
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </td></tr>
+</table>
+
+</body>
+</html>
